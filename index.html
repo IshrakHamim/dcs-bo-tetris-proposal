@@ -7,22 +7,30 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reset.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #fbfaf7;
+    /* BUET palette: crest red, deep maroon, gold */
+    --bg: #fbf8f5;
     --surface: #ffffff;
-    --ink: #191919;
-    --ink-2: #555555;
-    --ink-3: #8a8a8a;
-    --line: #e4e1da;
-    --accent: #257de0;
-    --accent-soft: #e8f1fc;
-    --warm: #f47230;
-    --warm-soft: #fdeee6;
-    --good: #008a17;
-    --bad: #c93a3b;
-    --code-bg: #f3f1ec;
+    --ink: #1f1517;
+    --ink-2: #5b4f51;
+    --ink-3: #928789;
+    --line: #ebe1de;
+    --accent: #ac1f25;
+    --accent-dark: #6e1418;
+    --accent-soft: #fbeced;
+    --gold: #c8961e;
+    --gold-soft: #fcf4e1;
+    --teal: #1f7a8c;
+    --teal-soft: #e4f2f4;
+    --green: #2f7d4f;
+    --green-soft: #e6f3eb;
+    --warm: var(--gold);
+    --warm-soft: var(--gold-soft);
+    --good: #2f7d4f;
+    --bad: #ac1f25;
+    --code-bg: #f5efe9;
   }
   html, body { background: var(--bg); }
   .reveal {
@@ -42,15 +50,20 @@
   }
   .reveal h1 { font-size: 2.0em; line-height: 1.1; }
   .reveal h2 { font-size: 1.45em; line-height: 1.15; }
+  .reveal h2::after {
+    content: ""; display: block; width: 64px; height: 4px; border-radius: 4px; margin-top: 12px;
+    background: linear-gradient(90deg, var(--accent), var(--gold));
+  }
   .reveal h3 { font-size: 0.95em; margin-bottom: 0.3em; }
   .reveal p, .reveal li { line-height: 1.4; }
   .reveal ul { margin: 0 0 0 1em; display: block; }
   .reveal li { margin-bottom: 0.35em; }
-  .reveal li::marker { color: var(--ink-3); }
+  .reveal li::marker { color: var(--accent); }
   .reveal strong, .reveal b { font-weight: 600; }
   .flow .step { line-height: 1.35; }
   .reveal a { color: var(--accent); }
   .reveal code, .reveal pre { font-family: "JetBrains Mono", monospace; }
+  .reveal code { color: var(--accent-dark); }
   .reveal pre {
     width: 100%; box-shadow: none; font-size: 0.5em; margin: 0.3em 0;
     background: var(--code-bg); border-radius: 8px;
@@ -61,36 +74,63 @@
   .reveal h2 .small { display: block; font-size: 0.42em; font-weight: 500; letter-spacing: 0; margin-top: 8px; }
   .reveal .card h3 .small { display: block; font-weight: 400; margin-top: 2px; }
 
+  /* section-coloured kicker pills (class added by script from the leading number) */
   .kicker {
-    font-size: 0.5em; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
-    color: var(--accent); margin-bottom: 0.6em; display: block;
+    font-size: 0.46em; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--sec, var(--accent)); background: var(--sec-soft, var(--accent-soft));
+    padding: 5px 14px; border-radius: 999px; margin-bottom: 0.7em; display: inline-block;
   }
+  .sec-1 { --sec: var(--accent); --sec-soft: var(--accent-soft); }
+  .sec-2 { --sec: #a87a10; --sec-soft: var(--gold-soft); }
+  .sec-3 { --sec: var(--teal); --sec-soft: var(--teal-soft); }
+  .sec-4 { --sec: var(--green); --sec-soft: var(--green-soft); }
+
   .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: start; }
   .cols-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
   .cols-60 { display: grid; grid-template-columns: 3fr 2fr; gap: 36px; align-items: start; }
   .card {
-    background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
-    padding: 18px 22px; font-size: 0.68em;
+    background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--card-c, var(--accent));
+    border-radius: 12px; padding: 16px 22px 18px; font-size: 0.68em;
+    box-shadow: 0 8px 22px rgba(110, 20, 24, 0.07);
   }
   .card h3 { font-size: 1.1em; }
   .card ul { margin-left: 1.1em; }
-  .card.accent { border-color: var(--accent); background: var(--accent-soft); }
-  .card.warm { border-color: var(--warm); background: var(--warm-soft); }
-  .pro { color: var(--good); font-weight: 600; }
-  .con { color: var(--bad); font-weight: 600; }
+  .card.accent { --card-c: var(--accent); background: linear-gradient(180deg, var(--accent-soft), #fff 85%); }
+  .card.warm { --card-c: var(--gold); background: linear-gradient(180deg, var(--gold-soft), #fff 85%); }
+  .card.teal { --card-c: var(--teal); background: linear-gradient(180deg, var(--teal-soft), #fff 85%); }
+  .card.green { --card-c: var(--green); background: linear-gradient(180deg, var(--green-soft), #fff 85%); }
+  .card.gold { --card-c: var(--gold); }
+  .card h3 .ico, h3 .ico {
+    display: inline-grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 10px;
+    background: var(--card-c, var(--accent)); color: #fff; vertical-align: middle; margin-right: 10px;
+  }
+  .ico svg { width: 60%; height: 60%; }
+  .pro { color: var(--good); font-weight: 700; }
+  .con { color: var(--bad); font-weight: 700; }
+  .pro::before { content: "▲ "; font-size: 0.7em; }
+  .con::before { content: "▼ "; font-size: 0.7em; }
   .formula {
     font-family: "JetBrains Mono", monospace; background: var(--code-bg);
+    border-left: 4px solid var(--accent);
     border-radius: 8px; padding: 12px 18px; font-size: 0.62em; margin: 0.4em 0 0.6em;
   }
+  .formula b { color: var(--accent); }
   .reveal table { font-size: 0.56em; border-collapse: collapse; width: 100%; }
   .reveal table th, .reveal table td {
     border: none; border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top;
   }
-  .reveal table th { font-weight: 600; color: var(--ink-2); border-bottom: 2px solid var(--ink-3); }
-  .reveal table tr.ours td { background: var(--accent-soft); font-weight: 500; }
+  .reveal table th { font-weight: 600; color: #fff; background: var(--accent-dark); border-bottom: none; }
+  .reveal table th:first-child { border-top-left-radius: 8px; }
+  .reveal table th:last-child { border-top-right-radius: 8px; }
+  .reveal table tr:nth-child(odd) td { background: rgba(172, 31, 37, 0.025); }
+  .reveal table tr.ours td { background: var(--gold-soft); font-weight: 600; border-bottom: 2px solid var(--gold); }
+  .reveal table.timeline th:nth-child(1) { background: var(--accent); }
+  .reveal table.timeline th:nth-child(2) { background: #a87a10; }
+  .reveal table.timeline th:nth-child(3) { background: var(--teal); }
+  .reveal table.timeline th:nth-child(4) { background: var(--green); }
   .num { font-variant-numeric: tabular-nums; }
-  .big-num { font-size: 2.6em; font-weight: 700; letter-spacing: -0.03em; line-height: 1; color: var(--accent); }
-  .big-num.warm { color: var(--warm); }
+  .big-num { font-size: 2.6em; font-weight: 800; letter-spacing: -0.03em; line-height: 1; color: var(--accent); }
+  .big-num.warm { color: var(--gold); }
   .section-title { display: flex; flex-direction: column; justify-content: center; }
   .section-title h1 { font-size: 2.4em; }
   .tag {
@@ -100,61 +140,247 @@
   .flow { display: flex; align-items: stretch; gap: 10px; font-size: 0.56em; margin: 0.4em 0; }
   .flow .step {
     flex: 1; background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
-    padding: 12px 14px;
+    border-top: 4px solid var(--flow-c, var(--accent)); padding: 12px 14px;
+    box-shadow: 0 6px 16px rgba(110, 20, 24, 0.06);
   }
-  .flow .step b { display: block; margin-bottom: 4px; }
-  .flow .arrow { align-self: center; color: var(--ink-3); font-size: 1.4em; }
-  .footer-note { position: absolute; bottom: 10px; left: 10px; font-size: 0.42em; color: var(--ink-3); }
+  .flow.b { --flow-c: var(--teal); }
+  .flow .step b { display: block; margin-bottom: 4px; color: var(--flow-c, var(--accent)); }
+  .flow .arrow { align-self: center; color: var(--flow-c, var(--accent)); font-size: 1.4em; font-weight: 700; }
+  .footer-note { margin-top: 14px; font-size: 0.42em; color: var(--ink-3); }
+
+  /* outline tiles */
+  .outline-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  .otile {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px 20px 18px;
+    border-top: 6px solid var(--sec); box-shadow: 0 8px 22px rgba(110, 20, 24, 0.07);
+  }
+  .otile .ico { width: 60px; height: 60px; border-radius: 16px; background: var(--sec-soft); color: var(--sec); display: grid; place-items: center; margin-bottom: 14px; }
+  .otile .ico svg { width: 32px; height: 32px; }
+  .otile span { display: block; font-size: 0.5em; font-weight: 800; color: var(--sec); letter-spacing: 0.12em; }
+  .otile b { display: block; font-size: 0.78em; line-height: 1.2; margin: 2px 0 6px; }
+  .otile p { font-size: 0.52em; color: var(--ink-2); margin: 0; line-height: 1.35; }
+  .card .pct { float: right; font-size: 0.85em; font-weight: 800; color: var(--card-c); }
+
+  /* research questions */
+  ol.rq { list-style: none; counter-reset: rq; margin: 0; padding: 0; }
+  ol.rq li {
+    counter-increment: rq; position: relative; padding: 14px 18px 14px 74px; margin-bottom: 14px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 6px 16px rgba(110, 20, 24, 0.06);
+  }
+  ol.rq li::before {
+    content: counter(rq); position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+    width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--accent), var(--accent-dark)); color: #fff; font-weight: 700; font-size: 0.8em;
+  }
+  ol.rq li:nth-child(2)::before { background: linear-gradient(135deg, #d0a23a, #a87a10); }
+  ol.rq li:nth-child(3)::before { background: linear-gradient(135deg, #2b97ab, var(--teal)); }
+  ol.rq li:nth-child(4)::before { background: linear-gradient(135deg, #3f9a64, var(--green)); }
+
+  /* ---------- dark slides (title, dividers, closing) ---------- */
+  .reveal .dark, .reveal .dark h1, .reveal .dark h2, .reveal .dark h3 { color: #fff; }
+  .reveal .dark h2::after { background: linear-gradient(90deg, var(--gold), #f3d27a); }
+  .dark .muted, .dark .small { color: rgba(255, 255, 255, 0.78); }
+  .watermark {
+    position: absolute; right: -120px; top: 50%; transform: translateY(-50%); width: 640px; height: 640px;
+    opacity: 0.08; filter: brightness(0) invert(1); pointer-events: none;
+  }
+
+  .title-slide { display: flex !important; flex-direction: column; justify-content: center; }
+  .brand { display: flex; align-items: center; gap: 18px; margin-bottom: 26px; }
+  .brand .logo-disc {
+    width: 92px; height: 92px; border-radius: 50%; background: #fff; display: grid; place-items: center;
+    box-shadow: 0 0 0 4px rgba(200, 150, 30, 0.85), 0 10px 30px rgba(0, 0, 0, 0.3); flex: none;
+  }
+  .brand img { width: 74px; height: 74px; margin: 0; }
+  .brand b { display: block; font-size: 0.7em; color: #fff; letter-spacing: 0.01em; }
+  .brand span { display: block; font-size: 0.52em; color: #f3d27a; font-weight: 500; margin-top: 2px; }
+  .title-wrap { position: relative; z-index: 2; width: 780px; }
+  .title-slide .kicker { background: rgba(255, 255, 255, 0.12); color: #f3d27a; border: 1px solid rgba(243, 210, 122, 0.45); }
+  .title-slide h1 { font-size: 1.42em; line-height: 1.16; margin-bottom: 0.35em; }
+  .title-slide .subtitle { font-size: 0.66em; color: rgba(255, 255, 255, 0.85); margin: 0 0 1.1em; }
+  .meta { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; }
+  .meta > div {
+    background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 255, 255, 0.18); border-left: 4px solid var(--gold);
+    border-radius: 12px; padding: 12px 16px; font-size: 0.56em; backdrop-filter: blur(2px);
+  }
+  .meta span { display: block; font-size: 0.78em; text-transform: uppercase; letter-spacing: 0.12em; color: #f3d27a; font-weight: 700; margin-bottom: 4px; }
+  .meta b { display: block; font-size: 1.12em; color: #fff; }
+  .meta em { display: block; font-style: normal; color: rgba(255, 255, 255, 0.78); margin-top: 2px; }
+  .title-art { position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 380px; z-index: 1; }
+  .title-art .flowline { stroke-dasharray: 6 8; animation: dash 2.4s linear infinite; }
+  @keyframes dash { to { stroke-dashoffset: -28; } }
+
+  .divider { display: flex !important; flex-direction: column; justify-content: center; }
+  .divider .div-num {
+    font-size: 5.2em; font-weight: 800; line-height: 0.9; letter-spacing: -0.05em;
+    background: linear-gradient(180deg, #f3d27a, var(--gold)); -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .divider h1 { font-size: 2.3em; margin: 0.15em 0 0.3em; }
+  .divider p { font-size: 0.78em; color: rgba(255, 255, 255, 0.82); max-width: 760px; }
+  .divider .div-ico {
+    position: absolute; right: 90px; top: 50%; transform: translateY(-50%); width: 260px; height: 260px; border-radius: 50%;
+    border: 2px solid rgba(243, 210, 122, 0.5); display: grid; place-items: center; color: #f3d27a;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.02));
+  }
+  .divider .div-ico svg { width: 120px; height: 120px; }
+  .divider .div-ico::before {
+    content: ""; position: absolute; inset: -26px; border-radius: 50%; border: 1px dashed rgba(255, 255, 255, 0.25);
+  }
+
+  .closing { display: flex !important; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+  .closing h1 { font-size: 3em; margin-bottom: 0.2em; }
+  .closing .logo-disc { width: 120px; height: 120px; border-radius: 50%; background: #fff; display: grid; place-items: center; margin-bottom: 26px; box-shadow: 0 0 0 5px rgba(200, 150, 30, 0.85); }
+  .closing .logo-disc img { width: 96px; height: 96px; margin: 0; }
+
+  /* ---------- persistent deck chrome ---------- */
+  .top-stripe {
+    position: fixed; top: 0; left: 0; right: 0; height: 6px; z-index: 30;
+    background: linear-gradient(90deg, var(--accent-dark), var(--accent) 45%, var(--gold));
+  }
+  .deck-footer {
+    position: fixed; left: 18px; bottom: 12px; z-index: 30; display: flex; align-items: center; gap: 10px;
+    font-family: "Inter", sans-serif; font-size: 13px; color: var(--ink-2);
+  }
+  .deck-footer img { width: 26px; height: 26px; }
+  .deck-footer b { color: var(--accent); font-weight: 700; }
+  .deck-footer .sep { width: 1px; height: 14px; background: var(--ink-3); opacity: 0.6; }
+  .corner-art { position: fixed; top: 6px; right: 0; width: 260px; z-index: 0; pointer-events: none; opacity: 0.9; }
+  body.on-dark .deck-footer { color: rgba(255, 255, 255, 0.8); }
+  body.on-dark .deck-footer b { color: #f3d27a; }
+  body.on-dark .deck-footer img { filter: brightness(0) invert(1); }
+  body.on-dark .corner-art, body.on-title .deck-footer { opacity: 0; }
+  body.on-dark .reveal .slide-number { color: rgba(255, 255, 255, 0.75); }
+  .deck-footer, .corner-art { transition: opacity .3s; }
 
   /* chart */
-  .viz-root { --surface-1: #ffffff; --text-primary: #191919; --text-secondary: #666666;
-              --grid: #ebe8e2; --series-1: #257de0; --series-2: #f47230; }
-  .chart-wrap { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px 4px; position: relative; }
+  .viz-root { --surface-1: #ffffff; --text-primary: #1f1517; --text-secondary: #6b5f61;
+              --grid: #efe6e2; --series-1: #ac1f25; --series-2: #1f7a8c; }
+  .chart-wrap { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px 4px; position: relative; box-shadow: 0 8px 22px rgba(110, 20, 24, 0.07); }
   .chart-legend { display: flex; gap: 18px; font-size: 0.5em; color: var(--ink-2); margin: 2px 0 4px 6px; }
   .chart-legend span::before { content: ""; display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; background: var(--c); }
   .chart-tip {
     position: absolute; pointer-events: none; background: var(--ink); color: #fff; font-size: 0.42em;
     padding: 6px 9px; border-radius: 6px; opacity: 0; transition: opacity .1s; white-space: nowrap;
   }
-  .reveal .progress { color: var(--accent); }
-  .reveal .slide-number { background: transparent; color: var(--ink-3); font-family: "Inter", sans-serif; font-size: 14px; }
+  .reveal .progress { color: var(--gold); height: 4px; }
+  .reveal .slide-number a { text-decoration: none; color: inherit; }
+  .reveal .slide-number { background: transparent; color: var(--ink-3); font-family: "Inter", sans-serif; font-size: 14px; right: 18px; bottom: 12px; }
   .reveal .controls { color: var(--accent); }
 </style>
 </head>
 <body>
+<!-- icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 5c3-1.5 6.5-1.5 10 1 3.5-2.5 7-2.5 10-1v14c-3-1.5-6.5-1.5-10 1-3.5-2.5-7-2.5-10-1z"/><path d="M12 6v14"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"/></symbol>
+    <symbol id="i-device" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><path d="m10 8 4 2-4 2z" fill="currentColor"/></symbol>
+    <symbol id="i-blocks" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5" stroke-dasharray="3 2"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 21V3M3 21h18"/><circle cx="8" cy="15" r="1.5" fill="currentColor"/><circle cx="12" cy="9" r="1.5" fill="currentColor"/><circle cx="16" cy="13" r="1.5" fill="currentColor"/><circle cx="19" cy="6" r="2.5"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+  </defs>
+</svg>
+
+<!-- persistent deck chrome -->
+<div class="top-stripe"></div>
+<svg class="corner-art" viewBox="0 0 260 150" aria-hidden="true">
+  <g fill="#ac1f25" opacity="0.14">
+    <circle cx="250" cy="10" r="3"/><circle cx="226" cy="10" r="3"/><circle cx="202" cy="10" r="3"/><circle cx="178" cy="10" r="3"/><circle cx="154" cy="10" r="3"/>
+    <circle cx="250" cy="34" r="3"/><circle cx="226" cy="34" r="3"/><circle cx="202" cy="34" r="3"/><circle cx="178" cy="34" r="3"/>
+    <circle cx="250" cy="58" r="3"/><circle cx="226" cy="58" r="3"/><circle cx="202" cy="58" r="3"/>
+    <circle cx="250" cy="82" r="3"/><circle cx="226" cy="82" r="3"/>
+    <circle cx="250" cy="106" r="3"/>
+  </g>
+  <g stroke="#c8961e" stroke-width="1.5" fill="none" opacity="0.5">
+    <path d="M130 22 L178 34 L226 58 L250 106"/><path d="M178 34 L202 10"/>
+  </g>
+  <g fill="#c8961e" opacity="0.7"><circle cx="130" cy="22" r="4"/><circle cx="178" cy="34" r="5"/><circle cx="226" cy="58" r="4"/><circle cx="250" cy="106" r="4"/><circle cx="202" cy="10" r="3.5"/></g>
+</svg>
+<div class="deck-footer">
+  <img src="assets/buet-logo.png" alt="BUET logo">
+  <span><b>CSE 6801</b> · Distributed Computing Systems</span>
+  <span class="sep"></span>
+  <span>MSc · Dept. of CSE, BUET</span>
+</div>
+
 <div class="reveal">
 <div class="slides">
 
 <!-- ============ TITLE ============ -->
-<section class="section-title">
-  <span class="kicker">Distributed Computing Systems · Project Proposal</span>
-  <h1>Sample-Efficient Bayesian Optimization for Calibrating SLA-Aware Application Placement in the Edge–Cloud Continuum</h1>
-  <p class="muted" style="font-size:0.7em">Extending <em>Tetris</em> (Almeida et al., Computer Communications, 2026)</p>
-  <p class="small" style="margin-top:1.5em">Team: <span contenteditable="true">[member names]</span></p>
+<section class="title-slide dark" data-background-gradient="radial-gradient(circle at 78% 35%, #c3262d 0%, #8e1a1f 42%, #4a0d10 100%)">
+  <img class="watermark" src="assets/buet-logo.png" alt="">
+  <div class="title-wrap">
+    <div class="brand">
+      <div class="logo-disc"><img src="assets/buet-logo.png" alt="BUET logo"></div>
+      <div><b>Bangladesh University of Engineering and Technology</b><span>Department of Computer Science and Engineering</span></div>
+    </div>
+    <span class="kicker">CSE 6801 · Distributed Computing Systems · Project Proposal</span>
+    <h1>Sample-Efficient Bayesian Optimization for Calibrating SLA-Aware Application Placement in the Edge–Cloud Continuum</h1>
+    <p class="subtitle">Extending <em>Tetris</em> (Almeida et al., Computer Communications, 2026)</p>
+    <div class="meta">
+      <div><span>Course teacher</span><b>Prof. Muhammad Abdullah Adnan, PhD</b><em>Dept. of CSE, BUET</em></div>
+      <div><span>Presented by</span><b contenteditable="true">[member names]</b><em>MSc students, Dept. of CSE, BUET</em></div>
+    </div>
+  </div>
+  <!-- edge–cloud continuum illustration -->
+  <svg class="title-art" viewBox="0 0 380 460" aria-hidden="true">
+    <g stroke="#f3d27a" stroke-width="2" fill="none" opacity="0.85">
+      <path class="flowline" d="M190 112 L75 222"/><path class="flowline" d="M190 112 L190 238"/><path class="flowline" d="M190 112 L305 222"/>
+    </g>
+    <g stroke="#ffffff" stroke-width="1.6" fill="none" opacity="0.45">
+      <path d="M75 262 L40 372"/><path d="M75 262 L115 392"/><path d="M190 278 L115 392"/><path d="M190 278 L190 372"/>
+      <path d="M190 278 L265 392"/><path d="M305 262 L265 392"/><path d="M305 262 L340 372"/>
+    </g>
+    <!-- cloud -->
+    <path d="M128 112 a32 32 0 0 1 14-56 a40 40 0 0 1 74-8 a30 30 0 0 1 40 30 a26 26 0 0 1-4 34 z" fill="rgba(255,255,255,0.14)" stroke="#fff" stroke-width="2.2"/>
+    <text x="191" y="94" text-anchor="middle" font-family="Inter,sans-serif" font-size="15" font-weight="700" fill="#fff">CLOUD</text>
+    <!-- edge servers -->
+    <g fill="rgba(255,255,255,0.14)" stroke="#fff" stroke-width="2">
+      <rect x="47" y="222" width="56" height="40" rx="7"/><rect x="162" y="238" width="56" height="40" rx="7"/><rect x="277" y="222" width="56" height="40" rx="7"/>
+    </g>
+    <g stroke="#fff" stroke-width="2" stroke-linecap="round">
+      <path d="M57 236h22M57 248h22M172 252h22M172 264h22M287 236h22M287 248h22"/>
+    </g>
+    <g fill="#f3d27a"><circle cx="92" cy="236" r="3"/><circle cx="207" cy="252" r="3"/><circle cx="322" cy="236" r="3"/></g>
+    <text x="190" y="310" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#f3d27a" letter-spacing="2">EDGE SERVERS</text>
+    <!-- users / devices -->
+    <g fill="#fff">
+      <circle cx="40" cy="384" r="12"/><circle cx="115" cy="404" r="12"/><circle cx="190" cy="384" r="12"/><circle cx="265" cy="404" r="12"/><circle cx="340" cy="384" r="12"/>
+    </g>
+    <g fill="#8e1a1f"><circle cx="40" cy="384" r="4"/><circle cx="115" cy="404" r="4"/><circle cx="190" cy="384" r="4"/><circle cx="265" cy="404" r="4"/><circle cx="340" cy="384" r="4"/></g>
+    <text x="190" y="446" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="rgba(255,255,255,0.8)" letter-spacing="2">USERS · IoT · AR/VR</text>
+  </svg>
   <aside class="notes">Use the arrow keys to navigate. Press S for speaker notes, O for an overview. Replace the team names before presenting.</aside>
 </section>
 
 <!-- ============ OUTLINE ============ -->
 <section>
   <h2>Outline</h2>
+  <div class="outline-grid">
+    <div class="otile sec-1"><div class="ico"><svg><use href="#i-target"/></svg></div><span>01</span><b>Problem definition</b><p>Placement in the edge–cloud continuum, and the weights we tune</p></div>
+    <div class="otile sec-2"><div class="ico"><svg><use href="#i-bolt"/></svg></div><span>02</span><b>Motivation</b><p>Why it matters, evidence from Tetris, and the gap</p></div>
+    <div class="otile sec-3"><div class="ico"><svg><use href="#i-book"/></svg></div><span>03</span><b>Literature review</b><p>Five related works, compared side by side</p></div>
+    <div class="otile sec-4"><div class="ico"><svg><use href="#i-bulb"/></svg></div><span>04</span><b>Solution approach</b><p>Offline parallel BO, experiments and plan</p></div>
+  </div>
+  <h3 style="font-size:0.7em; margin:1.1em 0 0.5em">The project has two parts</h3>
   <div class="cols">
-    <div>
-      <p><span class="tag">1</span> Problem definition</p>
-      <p><span class="tag">2</span> Motivation</p>
-      <p><span class="tag">3</span> Literature review</p>
-      <p><span class="tag">4</span> Solution approach</p>
-    </div>
-    <div class="card">
-      <h3>The project has two parts</h3>
-      <ul>
-        <li><strong>Reproduce prior work (25%):</strong> re-run the Tetris placement strategy and its baselines in EdgeSimPy</li>
-        <li><strong>New idea (25%):</strong> use Bayesian Optimization (BO) to jointly tune Tetris's policy weights, then test whether the tuned weights generalize</li>
-      </ul>
-    </div>
+    <div class="card teal"><h3><span class="ico"><svg><use href="#i-blocks"/></svg></span>Reproduce prior work <span class="pct">25%</span></h3><p style="margin:0">Re-run the Tetris placement strategy and its baselines in EdgeSimPy</p></div>
+    <div class="card accent"><h3><span class="ico"><svg><use href="#i-sliders"/></svg></span>New idea <span class="pct">25%</span></h3><p style="margin:0">Use Bayesian Optimization (BO) to jointly tune Tetris's policy weights, then test whether the tuned weights generalize</p></div>
   </div>
 </section>
 
 <!-- ============ 1. PROBLEM ============ -->
+<section class="divider dark" data-background-gradient="radial-gradient(circle at 85% 50%, #c3262d 0%, #8e1a1f 45%, #4a0d10 100%)">
+  <img class="watermark" src="assets/buet-logo.png" alt="" style="right:auto;left:-200px;opacity:.05">
+  <div class="div-num">01</div>
+  <h1>Problem definition</h1>
+  <p>What the placement controller must decide, and what exactly we want to tune.</p>
+  <div class="div-ico"><svg><use href="#i-target"/></svg></div>
+</section>
+
 <section>
   <span class="kicker">1 · Problem definition</span>
   <h2>Application placement in the edge–cloud continuum</h2>
@@ -210,13 +436,21 @@
 </section>
 
 <!-- ============ 2. MOTIVATION ============ -->
+<section class="divider dark" data-background-gradient="radial-gradient(circle at 85% 50%, #b8862a 0%, #8e1a1f 55%, #4a0d10 100%)">
+  <img class="watermark" src="assets/buet-logo.png" alt="" style="right:auto;left:-200px;opacity:.05">
+  <div class="div-num">02</div>
+  <h1>Motivation</h1>
+  <p>Why calibrating the placement heuristic matters, and why the obvious fixes fall short.</p>
+  <div class="div-ico"><svg><use href="#i-bolt"/></svg></div>
+</section>
+
 <section>
   <span class="kicker">2 · Motivation: why it matters</span>
   <h2>Missed SLAs are visible failures in latency-critical services</h2>
   <div class="cols-3">
-    <div class="card"><h3>Applications</h3><ul><li>AR/VR and cloud gaming (deadlines of a few tens of ms)</li><li>Connected vehicles and V2X</li><li>Industrial IoT control loops</li><li>Video analytics at the edge</li></ul></div>
-    <div class="card"><h3>Why placement is hard</h3><ul><li>Edge servers are small and heterogeneous</li><li>Deadlines, network delay and capacity pull in different directions</li><li>Fragmented leftovers cause later applications to be dropped</li></ul></div>
-    <div class="card"><h3>Why tuning matters</h3><ul><li>Production schedulers are heuristics with many weights</li><li>The weights are usually chosen by hand</li><li>Re-tuning for each deployment is manual and expensive</li></ul></div>
+    <div class="card"><h3><span class="ico"><svg><use href="#i-device"/></svg></span>Applications</h3><ul><li>AR/VR and cloud gaming (deadlines of a few tens of ms)</li><li>Connected vehicles and V2X</li><li>Industrial IoT control loops</li><li>Video analytics at the edge</li></ul></div>
+    <div class="card gold"><h3><span class="ico"><svg><use href="#i-blocks"/></svg></span>Why placement is hard</h3><ul><li>Edge servers are small and heterogeneous</li><li>Deadlines, network delay and capacity pull in different directions</li><li>Fragmented leftovers cause later applications to be dropped</li></ul></div>
+    <div class="card teal"><h3><span class="ico"><svg><use href="#i-sliders"/></svg></span>Why tuning matters</h3><ul><li>Production schedulers are heuristics with many weights</li><li>The weights are usually chosen by hand</li><li>Re-tuning for each deployment is manual and expensive</li></ul></div>
   </div>
   <p style="font-size:0.66em; margin-top:0.8em">An automated, <strong>sample-efficient</strong> way to calibrate an existing heuristic can be used by operators without replacing a scheduler that is already trusted and interpretable.</p>
 </section>
@@ -278,6 +512,14 @@
 </section>
 
 <!-- ============ 3. LITERATURE ============ -->
+<section class="divider dark" data-background-gradient="radial-gradient(circle at 85% 50%, #1f7a8c 0%, #6e1418 60%, #3a0a0c 100%)">
+  <img class="watermark" src="assets/buet-logo.png" alt="" style="right:auto;left:-200px;opacity:.05">
+  <div class="div-num">03</div>
+  <h1>Literature review</h1>
+  <p>Five related works on edge placement, learning-based scheduling and Bayesian Optimization.</p>
+  <div class="div-ico"><svg><use href="#i-book"/></svg></div>
+</section>
+
 <section>
   <span class="kicker">3 · Literature review · Paper 1 (base paper)</span>
   <h2>Tetris: SLA-aware application placement <span class="small">Almeida, Ramprasad, de Lara, Peixoto · Computer Communications 259, 2026</span></h2>
@@ -351,13 +593,13 @@
   <span class="kicker">3 · Literature review · Papers 4 & 5</span>
   <h2>BO for serverless placement; reinforcement learning for orchestration</h2>
   <div class="cols">
-    <div class="card">
+    <div class="card warm">
       <h3>COSE <span class="small">Raza, Akhtar, Isahagian, Matta, Huang · IEEE TNSM, 2023</span></h3>
       <p><strong>Method:</strong> uses BO to choose the <strong>memory configuration and cloud or edge location</strong> of each serverless function, evaluated on AWS Lambda applications and in simulation.</p>
       <p><span class="pro">Pros:</span> the closest prior use of BO for placement; real-cloud validation.</p>
       <p><span class="con">Cons:</span> BO <em>is</em> the placement decision, applied per application; there is no shared multi-tenant heuristic and no fragmentation objective.</p>
     </div>
-    <div class="card">
+    <div class="card teal">
       <h3>Demeter <span class="small">Yue, Yang, Zhu, Trajanovski, Li, Fu · IEEE/ACM ToN 33(1), 2025</span></h3>
       <p><strong>Method:</strong> <strong>multi-agent reinforcement learning</strong> jointly decides function placement and CPU/memory allocation in geo-distributed serverless analytics; compared with Aquatope, a BO-based system.</p>
       <p><span class="pro">Pros:</span> handles bursty, dynamic workloads; wide-area evaluation.</p>
@@ -384,14 +626,22 @@
   <span class="kicker">3 · Literature review · our position</span>
   <h2>How our approach differs</h2>
   <div class="cols-3">
-    <div class="card accent"><h3>We tune the policy, not the decision</h3><p>BO searches Tetris's <strong>weights</strong> offline. Tetris still makes every placement, so run-time overhead and interpretability stay the same.</p></div>
-    <div class="card accent"><h3>We search the weights jointly</h3><p>All 7 weights at once with a noise-aware GP, compared with the paper's one-at-a-time study and with random search under the <strong>same budget</strong>.</p></div>
-    <div class="card accent"><h3>We test generalization</h3><p>We tune on one scenario and test on <strong>held-out</strong> load and cloud combinations and on larger, newly generated topologies.</p></div>
+    <div class="card accent"><h3><span class="ico"><svg><use href="#i-sliders"/></svg></span>We tune the policy, not the decision</h3><p>BO searches Tetris's <strong>weights</strong> offline. Tetris still makes every placement, so run-time overhead and interpretability stay the same.</p></div>
+    <div class="card warm"><h3><span class="ico"><svg><use href="#i-grid"/></svg></span>We search the weights jointly</h3><p>All 7 weights at once with a noise-aware GP, compared with the paper's one-at-a-time study and with random search under the <strong>same budget</strong>.</p></div>
+    <div class="card teal"><h3><span class="ico"><svg><use href="#i-globe"/></svg></span>We test generalization</h3><p>We tune on one scenario and test on <strong>held-out</strong> load and cloud combinations and on larger, newly generated topologies.</p></div>
   </div>
   <p style="font-size:0.62em; margin-top:0.8em"><strong>Distributed-systems angle:</strong> each BO step evaluates a configuration over many seeds. We run these evaluations <strong>in parallel across workers</strong> using batch acquisition (q-EI), so the time to tune drops as workers are added.</p>
 </section>
 
 <!-- ============ 4. SOLUTION ============ -->
+<section class="divider dark" data-background-gradient="radial-gradient(circle at 85% 50%, #2f7d4f 0%, #6e1418 60%, #3a0a0c 100%)">
+  <img class="watermark" src="assets/buet-logo.png" alt="" style="right:auto;left:-200px;opacity:.05">
+  <div class="div-num">04</div>
+  <h1>Solution approach</h1>
+  <p>Offline, parallel Bayesian Optimization of Tetris’s weights, and how we will evaluate it.</p>
+  <div class="div-ico"><svg><use href="#i-bulb"/></svg></div>
+</section>
+
 <section>
   <span class="kicker">4 · Solution approach · architecture</span>
   <h2>Offline calibration, then normal online placement</h2>
@@ -403,7 +653,7 @@
     <div class="step"><b>Evaluator</b>Computes R, violations, drops, RFI, power</div><div class="arrow">↺</div>
   </div>
   <h3 style="font-size:0.7em; margin-top:0.6em">Part B: Online placement (unchanged Tetris)</h3>
-  <div class="flow">
+  <div class="flow b">
     <div class="step"><b>Clients</b>Submit application requests</div><div class="arrow">→</div>
     <div class="step"><b>Placement controller</b>Tetris with the tuned θ*: prioritize, check capacity, select a server</div><div class="arrow">→</div>
     <div class="step"><b>Edge and cloud servers</b>Host the services</div>
@@ -468,7 +718,7 @@
   <span class="kicker">4 · Solution approach · plan</span>
   <h2>Deliverables mapped to the grading</h2>
   <div class="cols">
-    <div class="card">
+    <div class="card teal">
       <h3>Part 1: Reproduce prior work (25%)</h3>
       <ul>
         <li>Set up the pinned environment and reproduce Tetris against Thea on the 4 factorial scenarios with 30 seeds</li>
@@ -485,15 +735,16 @@
       </ul>
     </div>
   </div>
-  <table style="margin-top:16px">
+  <table class="timeline" style="margin-top:16px">
     <tr><th>Weeks 1–2</th><th>Weeks 3–4</th><th>Weeks 5–6</th><th>Weeks 7–8</th></tr>
     <tr><td>Environment setup; reproduce Tetris</td><td>Refactor and normalize; random-search baseline</td><td>BO (2-D, then 7-D); parallel workers</td><td>Generalization study; final report</td></tr>
   </table>
 </section>
 
 <section>
+  <span class="kicker">Summary</span>
   <h2>Research questions</h2>
-  <ol style="font-size:0.78em">
+  <ol class="rq" style="font-size:0.72em">
     <li>Can BO <strong>improve</strong> Tetris's SLA-compliant completion rate by jointly tuning its weights?</li>
     <li>Does BO beat <strong>random search</strong> and the <strong>one-at-a-time study</strong> under the same evaluation budget?</li>
     <li>Do the tuned weights <strong>generalize</strong> to unseen workloads, cloud availability and larger topologies?</li>
@@ -513,6 +764,14 @@
   </ol>
 </section>
 
+<section class="closing dark" data-background-gradient="radial-gradient(circle at 50% 40%, #c3262d 0%, #8e1a1f 45%, #4a0d10 100%)">
+  <img class="watermark" src="assets/buet-logo.png" alt="" style="right:-160px;opacity:.06">
+  <div class="logo-disc"><img src="assets/buet-logo.png" alt="BUET logo"></div>
+  <h1>Thank you</h1>
+  <p style="font-size:0.9em;color:#f3d27a;font-weight:600;margin:0 0 1em">Questions and feedback are welcome</p>
+  <p class="small">CSE 6801 · Distributed Computing Systems · Course teacher: Prof. Muhammad Abdullah Adnan, PhD<br>Department of Computer Science and Engineering, BUET</p>
+</section>
+
 </div>
 </div>
 
@@ -520,9 +779,22 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/plugin/notes/notes.min.js"></script>
 <script>
   Reveal.initialize({
-    hash: true, slideNumber: "c/t", transition: "fade", center: false,
+    hash: true, slideNumber: "c/t", controls: false, transition: "fade", center: false,
     width: 1280, height: 720, margin: 0.06, plugins: [RevealNotes]
   });
+
+  // colour each kicker by its section number; toggle footer styling on dark slides
+  document.querySelectorAll(".kicker").forEach(k => {
+    const m = k.textContent.trim().match(/^(\d)/);
+    if (m) k.classList.add("sec-" + m[1]);
+  });
+  const syncChrome = () => {
+    const cur = Reveal.getCurrentSlide();
+    document.body.classList.toggle("on-dark", !!cur && cur.classList.contains("dark"));
+    document.body.classList.toggle("on-title", !!cur && cur.classList.contains("title-slide"));
+  };
+  Reveal.on("ready", syncChrome);
+  Reveal.on("slidechanged", syncChrome);
 
   // Sensitivity chart: data from tetris_hyper_sensitivity_summary.csv (2ec_high_off, 30 seeds)
   (function () {
