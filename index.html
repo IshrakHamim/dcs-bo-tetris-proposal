@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BO-Calibrated Tetris Proposal</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reset.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fbfaf7;
+    --surface: #ffffff;
+    --ink: #191919;
+    --ink-2: #555555;
+    --ink-3: #8a8a8a;
+    --line: #e4e1da;
+    --accent: #257de0;
+    --accent-soft: #e8f1fc;
+    --warm: #f47230;
+    --warm-soft: #fdeee6;
+    --good: #008a17;
+    --bad: #c93a3b;
+    --code-bg: #f3f1ec;
+  }
+  html, body { background: var(--bg); }
+  .reveal {
+    font-family: "Inter", system-ui, sans-serif;
+    font-size: 30px;
+    color: var(--ink);
+  }
+  .reveal .slides { text-align: left; }
+  .reveal .slides section { height: 100%; padding: 0 10px; box-sizing: border-box; }
+  .reveal h1, .reveal h2, .reveal h3 {
+    font-family: "Inter", system-ui, sans-serif;
+    color: var(--ink);
+    text-transform: none;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+    margin: 0 0 0.5em;
+  }
+  .reveal h1 { font-size: 2.0em; line-height: 1.1; }
+  .reveal h2 { font-size: 1.45em; line-height: 1.15; }
+  .reveal h3 { font-size: 0.95em; margin-bottom: 0.3em; }
+  .reveal p, .reveal li { line-height: 1.4; }
+  .reveal ul { margin: 0 0 0 1em; display: block; }
+  .reveal li { margin-bottom: 0.35em; }
+  .reveal li::marker { color: var(--ink-3); }
+  .reveal strong, .reveal b { font-weight: 600; }
+  .flow .step { line-height: 1.35; }
+  .reveal a { color: var(--accent); }
+  .reveal code, .reveal pre { font-family: "JetBrains Mono", monospace; }
+  .reveal pre {
+    width: 100%; box-shadow: none; font-size: 0.5em; margin: 0.3em 0;
+    background: var(--code-bg); border-radius: 8px;
+  }
+  .reveal pre code { padding: 14px 18px; max-height: none; background: transparent; line-height: 1.45; }
+  .reveal small, .small { font-size: 0.62em; color: var(--ink-2); }
+  .muted { color: var(--ink-2); }
+  .reveal h2 .small { display: block; font-size: 0.42em; font-weight: 500; letter-spacing: 0; margin-top: 8px; }
+  .reveal .card h3 .small { display: block; font-weight: 400; margin-top: 2px; }
+
+  .kicker {
+    font-size: 0.5em; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 0.6em; display: block;
+  }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: start; }
+  .cols-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .cols-60 { display: grid; grid-template-columns: 3fr 2fr; gap: 36px; align-items: start; }
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+    padding: 18px 22px; font-size: 0.68em;
+  }
+  .card h3 { font-size: 1.1em; }
+  .card ul { margin-left: 1.1em; }
+  .card.accent { border-color: var(--accent); background: var(--accent-soft); }
+  .card.warm { border-color: var(--warm); background: var(--warm-soft); }
+  .pro { color: var(--good); font-weight: 600; }
+  .con { color: var(--bad); font-weight: 600; }
+  .formula {
+    font-family: "JetBrains Mono", monospace; background: var(--code-bg);
+    border-radius: 8px; padding: 12px 18px; font-size: 0.62em; margin: 0.4em 0 0.6em;
+  }
+  .reveal table { font-size: 0.56em; border-collapse: collapse; width: 100%; }
+  .reveal table th, .reveal table td {
+    border: none; border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top;
+  }
+  .reveal table th { font-weight: 600; color: var(--ink-2); border-bottom: 2px solid var(--ink-3); }
+  .reveal table tr.ours td { background: var(--accent-soft); font-weight: 500; }
+  .num { font-variant-numeric: tabular-nums; }
+  .big-num { font-size: 2.6em; font-weight: 700; letter-spacing: -0.03em; line-height: 1; color: var(--accent); }
+  .big-num.warm { color: var(--warm); }
+  .section-title { display: flex; flex-direction: column; justify-content: center; }
+  .section-title h1 { font-size: 2.4em; }
+  .tag {
+    display: inline-block; font-size: 0.5em; padding: 3px 10px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent); font-weight: 600; margin-right: 6px;
+  }
+  .flow { display: flex; align-items: stretch; gap: 10px; font-size: 0.56em; margin: 0.4em 0; }
+  .flow .step {
+    flex: 1; background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .flow .step b { display: block; margin-bottom: 4px; }
+  .flow .arrow { align-self: center; color: var(--ink-3); font-size: 1.4em; }
+  .footer-note { position: absolute; bottom: 10px; left: 10px; font-size: 0.42em; color: var(--ink-3); }
+
+  /* chart */
+  .viz-root { --surface-1: #ffffff; --text-primary: #191919; --text-secondary: #666666;
+              --grid: #ebe8e2; --series-1: #257de0; --series-2: #f47230; }
+  .chart-wrap { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px 4px; position: relative; }
+  .chart-legend { display: flex; gap: 18px; font-size: 0.5em; color: var(--ink-2); margin: 2px 0 4px 6px; }
+  .chart-legend span::before { content: ""; display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; background: var(--c); }
+  .chart-tip {
+    position: absolute; pointer-events: none; background: var(--ink); color: #fff; font-size: 0.42em;
+    padding: 6px 9px; border-radius: 6px; opacity: 0; transition: opacity .1s; white-space: nowrap;
+  }
+  .reveal .progress { color: var(--accent); }
+  .reveal .slide-number { background: transparent; color: var(--ink-3); font-family: "Inter", sans-serif; font-size: 14px; }
+  .reveal .controls { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<!-- ============ TITLE ============ -->
+<section class="section-title">
+  <span class="kicker">Distributed Computing Systems · Project Proposal</span>
+  <h1>Sample-Efficient Bayesian Optimization for Calibrating SLA-Aware Application Placement in the Edge–Cloud Continuum</h1>
+  <p class="muted" style="font-size:0.7em">Extending <em>Tetris</em> (Almeida et al., Computer Communications, 2026)</p>
+  <p class="small" style="margin-top:1.5em">Team: <span contenteditable="true">[member names]</span></p>
+  <aside class="notes">Use the arrow keys to navigate. Press S for speaker notes, O for an overview. Replace the team names before presenting.</aside>
+</section>
+
+<!-- ============ OUTLINE ============ -->
+<section>
+  <h2>Outline</h2>
+  <div class="cols">
+    <div>
+      <p><span class="tag">1</span> Problem definition</p>
+      <p><span class="tag">2</span> Motivation</p>
+      <p><span class="tag">3</span> Literature review</p>
+      <p><span class="tag">4</span> Solution approach</p>
+    </div>
+    <div class="card">
+      <h3>The project has two parts</h3>
+      <ul>
+        <li><strong>Reproduce prior work (25%):</strong> re-run the Tetris placement strategy and its baselines in EdgeSimPy</li>
+        <li><strong>New idea (25%):</strong> use Bayesian Optimization (BO) to jointly tune Tetris's policy weights, then test whether the tuned weights generalize</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 1. PROBLEM ============ -->
+<section>
+  <span class="kicker">1 · Problem definition</span>
+  <h2>Application placement in the edge–cloud continuum</h2>
+  <div class="cols">
+    <div>
+      <p style="font-size:0.75em">Clients submit applications, each with CPU and RAM demands and a latency deadline (SLA). A <strong>central placement controller</strong> must decide:</p>
+      <ol style="font-size:0.72em">
+        <li><strong>Which application goes first?</strong> (prioritization)</li>
+        <li><strong>Which server hosts it?</strong> (server selection)</li>
+        <li>Can every application be placed <strong>without violating its SLA</strong>?</li>
+      </ol>
+      <p class="small">Servers differ in capacity and in distance from users. A placement that fragments the resources left over can block later applications.</p>
+    </div>
+    <div>
+      <table>
+        <tr><th>Server</th><th>CPU</th><th>RAM</th><th>Tier</th></tr>
+        <tr><td>A</td><td class="num">8</td><td class="num">8 GB</td><td>Edge, near users</td></tr>
+        <tr><td>B</td><td class="num">16</td><td class="num">16 GB</td><td>Edge, near users</td></tr>
+        <tr><td>C</td><td class="num">8</td><td class="num">16 GB</td><td>Regional edge</td></tr>
+        <tr><td>D</td><td class="num">64</td><td class="num">128 GB</td><td>Cloud</td></tr>
+      </table>
+      <table style="margin-top:14px">
+        <tr><th>App</th><th>CPU</th><th>RAM</th><th>Deadline</th></tr>
+        <tr><td>1</td><td class="num">4</td><td class="num">4 GB</td><td class="num">30 ms</td></tr>
+        <tr><td>2</td><td class="num">2</td><td class="num">8 GB</td><td class="num">50 ms</td></tr>
+        <tr><td>3</td><td class="num">6</td><td class="num">12 GB</td><td class="num">100 ms</td></tr>
+      </table>
+      <p class="small">An illustrative instance</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <span class="kicker">1 · Problem definition</span>
+  <h2>What we are doing: tuning the policy, not replacing it</h2>
+  <p style="font-size:0.68em">Tetris scores applications and servers using <strong>weighted sums</strong>. The paper fixes all the weights at <strong>1.0</strong>.</p>
+  <div class="cols">
+    <div>
+      <h3>Stage A: Prioritize applications (ascending φ)</h3>
+      <div class="formula">φ = <b>α</b>·deadline_margin + <b>β</b>·processing + <b>γ</b>·comm_delay</div>
+      <h3>Stage B: Select a server (ascending score)</h3>
+      <div class="formula">score = <b>λ</b>·SLA_violation + <b>ω</b>·path_delay + <b>ρ</b>·drop + <b>η</b>·power + fit(CPU,RAM)</div>
+    </div>
+    <div class="card accent">
+      <h3>Problem statement</h3>
+      <p>Given a simulator and a budget of <em>N</em> expensive, noisy evaluations, find the weights</p>
+      <p style="text-align:center; font-family:'JetBrains Mono',monospace">θ = (α, β, γ, λ, ω, ρ, η)</p>
+      <p>that <strong>maximize the SLA-compliant completion rate</strong> R and still perform well on <strong>workloads not used for tuning</strong>.</p>
+      <p class="small">R = applications finished within SLA ÷ total requests</p>
+    </div>
+  </div>
+  <p class="small">Weights and formulas are taken from the authors' public code (<code>nb_hyper_sensitivity_analysis.ipynb</code>).</p>
+</section>
+
+<!-- ============ 2. MOTIVATION ============ -->
+<section>
+  <span class="kicker">2 · Motivation: why it matters</span>
+  <h2>Missed SLAs are visible failures in latency-critical services</h2>
+  <div class="cols-3">
+    <div class="card"><h3>Applications</h3><ul><li>AR/VR and cloud gaming (deadlines of a few tens of ms)</li><li>Connected vehicles and V2X</li><li>Industrial IoT control loops</li><li>Video analytics at the edge</li></ul></div>
+    <div class="card"><h3>Why placement is hard</h3><ul><li>Edge servers are small and heterogeneous</li><li>Deadlines, network delay and capacity pull in different directions</li><li>Fragmented leftovers cause later applications to be dropped</li></ul></div>
+    <div class="card"><h3>Why tuning matters</h3><ul><li>Production schedulers are heuristics with many weights</li><li>The weights are usually chosen by hand</li><li>Re-tuning for each deployment is manual and expensive</li></ul></div>
+  </div>
+  <p style="font-size:0.66em; margin-top:0.8em">An automated, <strong>sample-efficient</strong> way to calibrate an existing heuristic can be used by operators without replacing a scheduler that is already trusted and interpretable.</p>
+</section>
+
+<section>
+  <span class="kicker">2 · Motivation: evidence from the Tetris paper</span>
+  <h2>The default weights are far from the best</h2>
+  <div class="cols-60">
+    <div class="chart-wrap viz-root" id="sens-chart">
+      <div class="chart-legend">
+        <span style="--c: var(--series-1)">vary α, others = 1.0</span>
+        <span style="--c: var(--series-2)">vary γ, others = 1.0</span>
+      </div>
+      <svg id="sens-svg" viewBox="0 0 560 320" width="100%" role="img" aria-label="SLA violations against weight value for alpha and gamma"></svg>
+      <div class="chart-tip" id="sens-tip"></div>
+    </div>
+    <div style="font-size:0.66em">
+      <p>The authors' own one-at-a-time sensitivity data (stress scenario, mean of 30 seeds):</p>
+      <p><span class="big-num num" style="color:var(--ink)">134</span><br><span class="small">mean SLA violations with the default weights (all = 1.0)</span></p>
+      <p><span class="big-num num">≈28</span><br><span class="small">mean SLA violations after changing <strong>only α to 0.25</strong>, about 79% fewer</span></p>
+      <p class="small">λ, ω and ρ have almost no effect, while α, β and γ dominate. This suggests a lower-dimensional search problem that BO handles well.</p>
+    </div>
+  </div>
+  <p class="footer-note">Source: tetris_hyper_sensitivity_summary.csv, github.com/mascalmeida/tetris · scenario 2ec_high_off</p>
+</section>
+
+<section>
+  <span class="kicker">2 · Motivation: gap in the state of the art</span>
+  <h2>Why current work does not cover this</h2>
+  <ul style="font-size:0.72em">
+    <li><strong>Tetris</strong> only varies <strong>one weight at a time</strong> (7 × 8 values). It never searches the weights <strong>jointly</strong>, so it cannot see interactions such as α interacting with γ, and it does not report which weights work best.</li>
+    <li><strong>Learning-based placement</strong> (SNN-GA, Demeter/MARL) <strong>replaces</strong> the heuristic with a trained model. The result is less interpretable, needs large training budgets and loses the heuristic's guarantees.</li>
+    <li><strong>BO in edge and serverless systems</strong> (Yan et al., COSE) applies BO to <strong>decisions or configurations</strong>, such as offloading, resource sizing and function location. It does not calibrate the parameters of an <strong>existing placement heuristic</strong>.</li>
+    <li>No prior work, as far as we have found, asks whether tuned weights <strong>transfer</strong> to unseen workloads and infrastructures.</li>
+  </ul>
+  <p class="small">This is a <em>candidate</em> gap; our literature search is still ongoing.</p>
+</section>
+
+<section>
+  <span class="kicker">2 · Motivation: why small changes are not enough</span>
+  <h2>Why simple extensions of existing methods fail</h2>
+  <div class="cols">
+    <div>
+      <h3>Grid search does not scale</h3>
+      <p style="font-size:0.66em">Taking the paper's 8-value grid over all 7 weights:</p>
+      <p><span class="big-num num">8<sup style="vertical-align:super;font-size:0.55em">7</sup> × 30</span></p>
+      <p class="small">≈ 2.1 million configurations × 30 seeds ≈ <strong>63 million simulations</strong>. BO targets ≈ 50–100 configurations.</p>
+    </div>
+    <div style="font-size:0.66em">
+      <h3>Other simple fixes</h3>
+      <ul>
+        <li><strong>Hand-tuning, or reading the best value off the one-at-a-time plot:</strong> ignores interactions, and the best α at γ = 1 may be wrong at γ = 1.75</li>
+        <li><strong>Random search:</strong> needs no model, but wastes evaluations in flat regions (λ, ω, ρ). We use it as a baseline.</li>
+        <li><strong>Gradient methods:</strong> the objective is a discrete-event simulation. It has no gradient, is piecewise-constant in θ and is very noisy (σ ≈ 125 across seeds).</li>
+        <li><strong>Retraining a neural placement policy:</strong> changes the algorithm itself, so we would no longer be extending Tetris</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3. LITERATURE ============ -->
+<section>
+  <span class="kicker">3 · Literature review · Paper 1 (base paper)</span>
+  <h2>Tetris: SLA-aware application placement <span class="small">Almeida, Ramprasad, de Lara, Peixoto · Computer Communications 259, 2026</span></h2>
+  <div class="cols">
+    <div style="font-size:0.66em">
+      <h3>Methodology</h3>
+      <ul>
+        <li>Two-stage heuristic: <strong>prioritize</strong> applications by urgency (SLA margin), then <strong>pack</strong> services onto feasible servers using the geometric mean of residual CPU, RAM and disk</li>
+        <li>Implemented on <strong>EdgeSimPy 1.1.0</strong>; 5 scenarios (low/high load × cloud on/off, plus a sample scenario), 30 seeds each</li>
+        <li>Compared with Thea, LI-X, EDF, MCF, EDF+MCF, Argos and Faticanti</li>
+        <li>Adds factorial design, PCA and clustering analyses</li>
+      </ul>
+    </div>
+    <div style="font-size:0.66em">
+      <p><span class="pro">Pros</span></p>
+      <ul><li>Reports ≈75% fewer latency-SLA violations than the baselines, with zero drops</li><li>Cheap: ≈1.7 ms per placement call</li><li>Fully open code and data, so it is reproducible</li></ul>
+      <p><span class="con">Cons</span></p>
+      <ul><li>Weights fixed at 1.0; sensitivity studied one weight at a time only</li><li>The terms are not normalized (ms, cores, watts), so some weights have no effect</li><li>Small topologies (6 servers, 6 applications)</li></ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <span class="kicker">3 · Literature review · Paper 2</span>
+  <h2>SNN-GA: Lightweight learning-based online placement <span class="small">Garshasbi Herabad, Taheri, Ahmed, Curescu · Electronics 15(1), 2026</span></h2>
+  <div class="cols">
+    <div style="font-size:0.66em">
+      <h3>Methodology</h3>
+      <ul>
+        <li>A <strong>shallow neural network</strong> makes online placement decisions</li>
+        <li>A <strong>genetic algorithm</strong> evolves the network's weights and power coefficients offline</li>
+        <li>Handles heterogeneous nodes, multiple service versions and changing network conditions</li>
+        <li>Objectives: minimize response time, maximize reliability</li>
+      </ul>
+    </div>
+    <div style="font-size:0.66em">
+      <p><span class="pro">Pros</span></p>
+      <ul><li>Reports up to 27% lower response time than metaheuristics and 55% lower than heuristics</li><li>Fast inference at run time</li><li>Public simulator and data</li></ul>
+      <p><span class="con">Cons</span></p>
+      <ul><li>A GA needs many fitness evaluations, so it is not sample-efficient</li><li>The neural policy is a black box and less interpretable than a heuristic</li><li>Does not optimize SLA deadlines or fragmentation</li></ul>
+    </div>
+  </div>
+  <p class="small">Relevance: offline optimization of a placement policy, but GA training of a neural network rather than BO calibration of a heuristic.</p>
+</section>
+
+<section>
+  <span class="kicker">3 · Literature review · Paper 3</span>
+  <h2>BO for online management in dynamic MEC <span class="small">Yan, Lu, Giannakis · IEEE Trans. Wireless Commun. 23(4), 2024</span></h2>
+  <div class="cols">
+    <div style="font-size:0.66em">
+      <h3>Methodology</h3>
+      <ul>
+        <li>Users decide whether to run tasks locally or offload them to edge servers</li>
+        <li><strong>Multi-armed bandits</strong> choose the discrete offloading decisions</li>
+        <li><strong>Gaussian-process BO</strong> chooses the continuous resource allocations</li>
+        <li><strong>Time-varying</strong> and <strong>contextual</strong> BO track the changing system state</li>
+        <li>Objective: an energy and delay cost with no analytic form</li>
+      </ul>
+    </div>
+    <div style="font-size:0.66em">
+      <p><span class="pro">Pros</span></p>
+      <ul><li>Shows that GP-BO works on black-box edge objectives</li><li>Gives a principled way to handle non-stationary conditions</li><li>Has a theoretical (regret) grounding</li></ul>
+      <p><span class="con">Cons</span></p>
+      <ul><li>BO runs <strong>online</strong>, inside the decision loop, which adds overhead</li><li>Covers offloading and resource allocation, not multi-server placement or fragmentation</li><li>Does not target SLA deadlines</li></ul>
+    </div>
+  </div>
+  <p class="small">Relevance: our BO methodology reference. It also explains our choice to run BO <strong>offline</strong>, outside the request path.</p>
+</section>
+
+<section>
+  <span class="kicker">3 · Literature review · Papers 4 & 5</span>
+  <h2>BO for serverless placement; reinforcement learning for orchestration</h2>
+  <div class="cols">
+    <div class="card">
+      <h3>COSE <span class="small">Raza, Akhtar, Isahagian, Matta, Huang · IEEE TNSM, 2023</span></h3>
+      <p><strong>Method:</strong> uses BO to choose the <strong>memory configuration and cloud or edge location</strong> of each serverless function, evaluated on AWS Lambda applications and in simulation.</p>
+      <p><span class="pro">Pros:</span> the closest prior use of BO for placement; real-cloud validation.</p>
+      <p><span class="con">Cons:</span> BO <em>is</em> the placement decision, applied per application; there is no shared multi-tenant heuristic and no fragmentation objective.</p>
+    </div>
+    <div class="card">
+      <h3>Demeter <span class="small">Yue, Yang, Zhu, Trajanovski, Li, Fu · IEEE/ACM ToN 33(1), 2025</span></h3>
+      <p><strong>Method:</strong> <strong>multi-agent reinforcement learning</strong> jointly decides function placement and CPU/memory allocation in geo-distributed serverless analytics; compared with Aquatope, a BO-based system.</p>
+      <p><span class="pro">Pros:</span> handles bursty, dynamic workloads; wide-area evaluation.</p>
+      <p><span class="con">Cons:</span> expensive training and a multi-region AWS testbed; shows BO's weakness under cold starts.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <span class="kicker">3 · Literature review · comparison</span>
+  <h2>Side-by-side comparison</h2>
+  <table>
+    <tr><th>Work</th><th>Optimizer</th><th>What is optimized</th><th>When</th><th>Interpretable</th><th>Sample-efficient</th><th>Tests generalization</th></tr>
+    <tr><td>Tetris (2026)</td><td>None (fixed weights)</td><td>—</td><td>—</td><td>✓</td><td>—</td><td>✗</td></tr>
+    <tr><td>SNN-GA (2026)</td><td>Genetic algorithm</td><td>Neural network weights</td><td>Offline</td><td>✗</td><td>✗</td><td>Partial</td></tr>
+    <tr><td>Yan et al. (2024)</td><td>GP-BO + bandits</td><td>Offloading / resources</td><td>Online</td><td>Partial</td><td>✓</td><td>Contextual</td></tr>
+    <tr><td>COSE (2023)</td><td>BO</td><td>Per-function configuration + location</td><td>Per application</td><td>Partial</td><td>✓</td><td>✗</td></tr>
+    <tr><td>Demeter (2025)</td><td>Multi-agent RL</td><td>Placement + allocation</td><td>Online</td><td>✗</td><td>✗</td><td>✓</td></tr>
+    <tr class="ours"><td>Ours</td><td>GP-BO (batch, parallel)</td><td>Heuristic weights θ</td><td>Offline</td><td>✓</td><td>✓</td><td>✓ (held-out scenarios)</td></tr>
+  </table>
+</section>
+
+<section>
+  <span class="kicker">3 · Literature review · our position</span>
+  <h2>How our approach differs</h2>
+  <div class="cols-3">
+    <div class="card accent"><h3>We tune the policy, not the decision</h3><p>BO searches Tetris's <strong>weights</strong> offline. Tetris still makes every placement, so run-time overhead and interpretability stay the same.</p></div>
+    <div class="card accent"><h3>We search the weights jointly</h3><p>All 7 weights at once with a noise-aware GP, compared with the paper's one-at-a-time study and with random search under the <strong>same budget</strong>.</p></div>
+    <div class="card accent"><h3>We test generalization</h3><p>We tune on one scenario and test on <strong>held-out</strong> load and cloud combinations and on larger, newly generated topologies.</p></div>
+  </div>
+  <p style="font-size:0.62em; margin-top:0.8em"><strong>Distributed-systems angle:</strong> each BO step evaluates a configuration over many seeds. We run these evaluations <strong>in parallel across workers</strong> using batch acquisition (q-EI), so the time to tune drops as workers are added.</p>
+</section>
+
+<!-- ============ 4. SOLUTION ============ -->
+<section>
+  <span class="kicker">4 · Solution approach · architecture</span>
+  <h2>Offline calibration, then normal online placement</h2>
+  <h3 style="font-size:0.7em">Part A: Offline BO loop</h3>
+  <div class="flow">
+    <div class="step"><b>BO engine</b>A GP surrogate and q-EI propose a batch of θ</div><div class="arrow">→</div>
+    <div class="step"><b>Worker pool</b>Configurations × seeds are distributed across processes or VMs</div><div class="arrow">→</div>
+    <div class="step"><b>Weighted Tetris + EdgeSimPy</b>Simulates placement with θ</div><div class="arrow">→</div>
+    <div class="step"><b>Evaluator</b>Computes R, violations, drops, RFI, power</div><div class="arrow">↺</div>
+  </div>
+  <h3 style="font-size:0.7em; margin-top:0.6em">Part B: Online placement (unchanged Tetris)</h3>
+  <div class="flow">
+    <div class="step"><b>Clients</b>Submit application requests</div><div class="arrow">→</div>
+    <div class="step"><b>Placement controller</b>Tetris with the tuned θ*: prioritize, check capacity, select a server</div><div class="arrow">→</div>
+    <div class="step"><b>Edge and cloud servers</b>Host the services</div>
+  </div>
+  <p class="small">Clients never interact with BO, and placement adds no latency at run time.</p>
+</section>
+
+<section>
+  <span class="kicker">4 · Solution approach · method and experiments</span>
+  <h2>What we will build and measure</h2>
+  <div class="cols">
+    <div style="font-size:0.62em">
+      <h3>Method</h3>
+      <ul>
+        <li><strong>Normalize</strong> each term of φ and the server score to [0, 1], so that the weights are comparable</li>
+        <li>Phase 1: tune (α, β, γ) on the simplex α+β+γ = 1, a <strong>2-D</strong> search. Phase 2: all 7 weights.</li>
+        <li>Objective: mean R over k seeds. Use a GP with a Matérn-5/2 kernel and a <strong>noise term</strong>.</li>
+        <li>Tools: BoTorch/Ax or scikit-optimize; Python 3.10; EdgeSimPy 1.1.0</li>
+      </ul>
+    </div>
+    <div style="font-size:0.62em">
+      <h3>Experiments (equal evaluation budget)</h3>
+      <table>
+        <tr><th>Configuration</th><th>Role</th></tr>
+        <tr><td>Tetris, all weights = 1.0</td><td>Baseline from the paper</td></tr>
+        <tr><td>Best one-at-a-time value</td><td>The paper's own tuning approach</td></tr>
+        <tr><td>Tetris + random search</td><td>Does automated tuning help?</td></tr>
+        <tr><td>Tetris + BO</td><td>Is BO more sample-efficient?</td></tr>
+      </table>
+      <p><strong>Metrics:</strong> SLA-compliant rate R (primary), latency violations, drops, RFI, power, and best-so-far R against the number of evaluations.</p>
+      <p><strong>Generalization:</strong> tune on <code>2ec_high_off</code>; test on the other three scenarios and on scaled-up topologies.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <span class="kicker">4 · Solution approach · feasibility</span>
+  <h2>Low-cost compute: a laptop is enough, the cloud is optional</h2>
+  <div class="cols">
+    <div style="font-size:0.64em">
+      <ul>
+        <li>The simulation is <strong>CPU-only</strong> Python, with no GPU. A scenario has 6 servers, 6 applications and at most 60 one-second ticks.</li>
+        <li>Placement costs ≈ <strong>1.7 ms</strong> per call (measured by the authors)</li>
+        <li>The authors' 1,680-run sensitivity study ran on ordinary hardware</li>
+        <li><strong>Our budget:</strong> 100 configurations × 30 seeds ≈ 3,000 runs per method, which can be split across all cores</li>
+        <li>Cloud option: one 8–16 vCPU spot VM, or free Colab or Codespaces. This should cost <strong>only a few dollars</strong>, within free student credits.</li>
+      </ul>
+    </div>
+    <div class="card warm">
+      <h3>Risks and mitigations</h3>
+      <ul>
+        <li><strong>A noisy, bimodal objective</strong> (σ ≈ 125): average over seeds, use a heteroscedastic GP, and run a common-random-numbers design</li>
+        <li><strong>A small search space</strong> (6 applications): generate larger scenarios with the EdgeSimPy dataset generator</li>
+        <li><strong>A piecewise-constant landscape:</strong> use a Matérn kernel and compare with TPE (Optuna)</li>
+        <li><strong>Notebook-only code:</strong> refactor it into a callable <code>evaluate(θ, scenario, seed)</code> function first</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <span class="kicker">4 · Solution approach · plan</span>
+  <h2>Deliverables mapped to the grading</h2>
+  <div class="cols">
+    <div class="card">
+      <h3>Part 1: Reproduce prior work (25%)</h3>
+      <ul>
+        <li>Set up the pinned environment and reproduce Tetris against Thea on the 4 factorial scenarios with 30 seeds</li>
+        <li>Reproduce the stress-scenario comparison (with Argos and Faticanti) and the Figure 3 sensitivity study</li>
+        <li>Compare our numbers with the paper's confidence intervals</li>
+      </ul>
+    </div>
+    <div class="card accent">
+      <h3>Part 2: New idea (25%)</h3>
+      <ul>
+        <li>Parameterized and normalized Tetris, exposed as an <code>evaluate()</code> API</li>
+        <li>Parallel batch BO, plus random-search and one-at-a-time baselines</li>
+        <li>Plots of sample efficiency and generalization, and a scaling study of speed-up against the number of workers</li>
+      </ul>
+    </div>
+  </div>
+  <table style="margin-top:16px">
+    <tr><th>Weeks 1–2</th><th>Weeks 3–4</th><th>Weeks 5–6</th><th>Weeks 7–8</th></tr>
+    <tr><td>Environment setup; reproduce Tetris</td><td>Refactor and normalize; random-search baseline</td><td>BO (2-D, then 7-D); parallel workers</td><td>Generalization study; final report</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>Research questions</h2>
+  <ol style="font-size:0.78em">
+    <li>Can BO <strong>improve</strong> Tetris's SLA-compliant completion rate by jointly tuning its weights?</li>
+    <li>Does BO beat <strong>random search</strong> and the <strong>one-at-a-time study</strong> under the same evaluation budget?</li>
+    <li>Do the tuned weights <strong>generalize</strong> to unseen workloads, cloud availability and larger topologies?</li>
+    <li>How well does parallel batch BO <strong>scale</strong> as workers are added?</li>
+  </ol>
+  <p class="small" style="margin-top:1em">We do not claim that BO-based placement is new. We study the narrower problem of <em>sample-efficient calibration of an existing SLA-aware placement heuristic</em>.</p>
+</section>
+
+<section>
+  <h2>References</h2>
+  <ol style="font-size:0.5em">
+    <li>L. Almeida, B. Ramprasad, E. de Lara, M. Peixoto. “Tetris: An SLA-aware application placement strategy in the Edge–Cloud Continuum.” <em>Computer Communications</em> 259, 108678, 2026. <a href="https://doi.org/10.1016/j.comcom.2026.108678">doi:10.1016/j.comcom.2026.108678</a> · <a href="https://github.com/mascalmeida/tetris">code</a></li>
+    <li>M. Garshasbi Herabad, J. Taheri, B. S. Ahmed, C. Curescu. “A Lightweight Learning-Based Approach for Online Edge-to-Cloud Service Placement.” <em>Electronics</em> 15(1):65, 2026. <a href="https://www.mdpi.com/2079-9292/15/1/65">mdpi.com</a> · <a href="https://github.com/ms-garshasbi/service-placement-simulator">code</a></li>
+    <li>J. Yan, Q. Lu, G. B. Giannakis. “Bayesian Optimization for Online Management in Dynamic Mobile Edge Computing.” <em>IEEE Trans. Wireless Commun.</em> 23(4):3425–3436, 2024. <a href="https://doi.org/10.1109/TWC.2023.3307875">doi:10.1109/TWC.2023.3307875</a></li>
+    <li>A. Raza, N. Akhtar, V. Isahagian, I. Matta, L. Huang. “Configuration and Placement of Serverless Applications Using Statistical Learning.” <em>IEEE TNSM</em>, 2023. <a href="https://research.ibm.com/publications/configuration-and-placement-of-serverless-applications-using-statistical-learning">IBM Research</a></li>
+    <li>X. Yue, S. Yang, L. Zhu, S. Trajanovski, F. Li, X. Fu. “Exploiting Wide-Area Resource Elasticity with Fine-Grained Orchestration for Serverless Analytics.” <em>IEEE/ACM ToN</em> 33(1), 2025. <a href="https://ieeexplore.ieee.org/document/10742121/">IEEE Xplore</a></li>
+  </ol>
+</section>
+
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/reveal.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/5.1.0/plugin/notes/notes.min.js"></script>
+<script>
+  Reveal.initialize({
+    hash: true, slideNumber: "c/t", transition: "fade", center: false,
+    width: 1280, height: 720, margin: 0.06, plugins: [RevealNotes]
+  });
+
+  // Sensitivity chart: data from tetris_hyper_sensitivity_summary.csv (2ec_high_off, 30 seeds)
+  (function () {
+    const xs = [0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0];
+    const series = [
+      { name: "α", color: "var(--series-1)", ys: [27.77, 28.63, 87.27, 134.0, 155.97, 164.4, 173.17, 173.17] },
+      { name: "γ", color: "var(--series-2)", ys: [134.0, 134.0, 134.0, 134.0, 102.23, 37.5, 29.2, 29.2] }
+    ];
+    const W = 560, H = 320, L = 52, R = 40, T = 12, B = 44;
+    const sx = x => L + (x - 0.25) / 1.75 * (W - L - R);
+    const sy = y => T + (1 - y / 200) * (H - T - B);
+    const svg = document.getElementById("sens-svg");
+    const tip = document.getElementById("sens-tip");
+    const wrap = document.getElementById("sens-chart");
+    const ns = "http://www.w3.org/2000/svg";
+    const el = (n, a, txt) => { const e = document.createElementNS(ns, n); for (const k in a) e.setAttribute(k, a[k]); if (txt) e.textContent = txt; svg.appendChild(e); return e; };
+    const txtStyle = "font-family:Inter,sans-serif;font-size:12px;fill:var(--text-secondary)";
+    [0, 50, 100, 150, 200].forEach(v => {
+      el("line", { x1: L, x2: W - R, y1: sy(v), y2: sy(v), stroke: "var(--grid)", "stroke-width": 1 });
+      el("text", { x: L - 8, y: sy(v) + 4, "text-anchor": "end", style: txtStyle }, String(v));
+    });
+    xs.forEach(x => el("text", { x: sx(x), y: H - B + 18, "text-anchor": "middle", style: txtStyle }, x.toFixed(2)));
+    el("text", { x: (L + W - R) / 2, y: H - 6, "text-anchor": "middle", style: txtStyle }, "weight value (all other weights = 1.0)");
+    el("text", { x: 14, y: (T + H - B) / 2, "text-anchor": "middle", transform: `rotate(-90 14 ${(T + H - B) / 2})`, style: txtStyle }, "mean SLA violations");
+    // default marker
+    el("line", { x1: sx(1), x2: sx(1), y1: T, y2: H - B, stroke: "var(--text-secondary)", "stroke-width": 1, "stroke-dasharray": "3 4" });
+    el("text", { x: sx(1) + 5, y: T + 12, style: txtStyle }, "default");
+    series.forEach(s => {
+      el("polyline", { points: xs.map((x, i) => `${sx(x)},${sy(s.ys[i])}`).join(" "), fill: "none", stroke: s.color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" });
+      xs.forEach((x, i) => {
+        el("circle", { cx: sx(x), cy: sy(s.ys[i]), r: 4, fill: s.color, stroke: "var(--surface-1)", "stroke-width": 2 });
+        const hit = el("circle", { cx: sx(x), cy: sy(s.ys[i]), r: 12, fill: "transparent", style: "cursor:pointer" });
+        hit.addEventListener("mouseenter", () => {
+          tip.textContent = `${s.name} = ${x.toFixed(2)} → ${s.ys[i].toFixed(1)} violations`;
+          const b = svg.getBoundingClientRect(), w = wrap.getBoundingClientRect();
+          const scale = b.width / W;
+          tip.style.left = (b.left - w.left + sx(x) * scale + 10) + "px";
+          tip.style.top = (b.top - w.top + sy(s.ys[i]) * scale - 30) + "px";
+          tip.style.opacity = 1;
+        });
+        hit.addEventListener("mouseleave", () => tip.style.opacity = 0);
+      });
+      const last = s.ys[s.ys.length - 1];
+      el("text", { x: sx(2.0) + 8, y: sy(last) + (s.name === "γ" ? 4 : -6), style: "font-family:Inter,sans-serif;font-size:13px;font-weight:600;fill:var(--text-primary)" }, s.name);
+    });
+  })();
+</script>
+</body>
+</html>
