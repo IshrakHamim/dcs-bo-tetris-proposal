@@ -251,6 +251,17 @@
   body.on-dark .corner-art, body.on-title .deck-footer { opacity: 0; }
   body.on-dark .reveal .slide-number { color: rgba(255, 255, 255, 0.75); }
   .deck-footer, .corner-art { transition: opacity .3s; }
+  html.print-pdf body > .top-stripe, html.print-pdf body > .corner-art, html.print-pdf body > .deck-footer { display: none; }
+  .in-page { position: absolute !important; }
+  html.reveal-print .reveal .slides .pdf-page > section.title-slide,
+  html.reveal-print .reveal .slides .pdf-page > section.divider,
+  html.reveal-print .reveal .slides .pdf-page > section.closing { display: flex !important; height: 720px !important; }
+  .closing .logo-disc { margin-left: auto; margin-right: auto; }
+  html.reveal-print .divider .div-num { background: none; color: #e7b84a; }
+  .deck-footer.on-dark-page { color: rgba(255, 255, 255, 0.8); }
+  .deck-footer.on-dark-page b { color: #f3d27a; }
+  .deck-footer.on-dark-page img { filter: brightness(0) invert(1); }
+  html.print-pdf .reveal .slide-number { color: var(--ink-3); }
 
   /* chart */
   .viz-root { --surface-1: #ffffff; --text-primary: #1f1517; --text-secondary: #6b5f61;
@@ -368,7 +379,7 @@
   <h3 style="font-size:0.7em; margin:1.1em 0 0.5em">The project has two parts</h3>
   <div class="cols">
     <div class="card teal"><h3><span class="ico"><svg><use href="#i-blocks"/></svg></span>Reproduce prior work <span class="pct">25%</span></h3><p style="margin:0">Re-run the Tetris placement strategy and its baselines in EdgeSimPy</p></div>
-    <div class="card accent"><h3><span class="ico"><svg><use href="#i-sliders"/></svg></span>New idea <span class="pct">25%</span></h3><p style="margin:0">Use Bayesian Optimization (BO) to jointly tune Tetris's policy weights, then test whether the tuned weights generalize</p></div>
+    <div class="card accent"><h3><span class="ico"><svg><use href="#i-sliders"/></svg></span>New idea <span class="pct">75%</span></h3><p style="margin:0">Use Bayesian Optimization (BO) to jointly tune Tetris's policy weights, then test whether the tuned weights generalize</p></div>
   </div>
 </section>
 
@@ -486,7 +497,6 @@
     <li><strong>BO in edge and serverless systems</strong> (Yan et al., COSE) applies BO to <strong>decisions or configurations</strong>, such as offloading, resource sizing and function location. It does not calibrate the parameters of an <strong>existing placement heuristic</strong>.</li>
     <li>No prior work, as far as we have found, asks whether tuned weights <strong>transfer</strong> to unseen workloads and infrastructures.</li>
   </ul>
-  <p class="small">This is a <em>candidate</em> gap; our literature search is still ongoing.</p>
 </section>
 
 <section>
@@ -690,58 +700,6 @@
 </section>
 
 <section>
-  <span class="kicker">4 · Solution approach · feasibility</span>
-  <h2>Low-cost compute: a laptop is enough, the cloud is optional</h2>
-  <div class="cols">
-    <div style="font-size:0.64em">
-      <ul>
-        <li>The simulation is <strong>CPU-only</strong> Python, with no GPU. A scenario has 6 servers, 6 applications and at most 60 one-second ticks.</li>
-        <li>Placement costs ≈ <strong>1.7 ms</strong> per call (measured by the authors)</li>
-        <li>The authors' 1,680-run sensitivity study ran on ordinary hardware</li>
-        <li><strong>Our budget:</strong> 100 configurations × 30 seeds ≈ 3,000 runs per method, which can be split across all cores</li>
-        <li>Cloud option: one 8–16 vCPU spot VM, or free Colab or Codespaces. This should cost <strong>only a few dollars</strong>, within free student credits.</li>
-      </ul>
-    </div>
-    <div class="card warm">
-      <h3>Risks and mitigations</h3>
-      <ul>
-        <li><strong>A noisy, bimodal objective</strong> (σ ≈ 125): average over seeds, use a heteroscedastic GP, and run a common-random-numbers design</li>
-        <li><strong>A small search space</strong> (6 applications): generate larger scenarios with the EdgeSimPy dataset generator</li>
-        <li><strong>A piecewise-constant landscape:</strong> use a Matérn kernel and compare with TPE (Optuna)</li>
-        <li><strong>Notebook-only code:</strong> refactor it into a callable <code>evaluate(θ, scenario, seed)</code> function first</li>
-      </ul>
-    </div>
-  </div>
-</section>
-
-<section>
-  <span class="kicker">4 · Solution approach · plan</span>
-  <h2>Deliverables mapped to the grading</h2>
-  <div class="cols">
-    <div class="card teal">
-      <h3>Part 1: Reproduce prior work (25%)</h3>
-      <ul>
-        <li>Set up the pinned environment and reproduce Tetris against Thea on the 4 factorial scenarios with 30 seeds</li>
-        <li>Reproduce the stress-scenario comparison (with Argos and Faticanti) and the Figure 3 sensitivity study</li>
-        <li>Compare our numbers with the paper's confidence intervals</li>
-      </ul>
-    </div>
-    <div class="card accent">
-      <h3>Part 2: New idea (25%)</h3>
-      <ul>
-        <li>Parameterized and normalized Tetris, exposed as an <code>evaluate()</code> API</li>
-        <li>Parallel batch BO, plus random-search and one-at-a-time baselines</li>
-        <li>Plots of sample efficiency and generalization, and a scaling study of speed-up against the number of workers</li>
-      </ul>
-    </div>
-  </div>
-  <table class="timeline" style="margin-top:16px">
-    <tr><th>Weeks 1–2</th><th>Weeks 3–4</th><th>Weeks 5–6</th><th>Weeks 7–8</th></tr>
-    <tr><td>Environment setup; reproduce Tetris</td><td>Refactor and normalize; random-search baseline</td><td>BO (2-D, then 7-D); parallel workers</td><td>Generalization study; final report</td></tr>
-  </table>
-</section>
-
-<section>
   <span class="kicker">Summary</span>
   <h2>Research questions</h2>
   <ol class="rq" style="font-size:0.72em">
@@ -753,6 +711,14 @@
   <p class="small" style="margin-top:1em">We do not claim that BO-based placement is new. We study the narrower problem of <em>sample-efficient calibration of an existing SLA-aware placement heuristic</em>.</p>
 </section>
 
+<section class="closing dark" data-background-gradient="radial-gradient(circle at 50% 40%, #c3262d 0%, #8e1a1f 45%, #4a0d10 100%)">
+  <img class="watermark" src="assets/buet-logo.png" alt="" style="right:-160px;opacity:.06">
+  <div class="logo-disc"><img src="assets/buet-logo.png" alt="BUET logo"></div>
+  <h1>Thank you</h1>
+  <p style="font-size:0.9em;color:#f3d27a;font-weight:600;margin:0 0 1em">Questions and feedback are welcome</p>
+  <p class="small">CSE 6801 · Distributed Computing Systems · Course teacher: Prof. Muhammad Abdullah Adnan, PhD<br>Department of Computer Science and Engineering, BUET</p>
+</section>
+
 <section>
   <h2>References</h2>
   <ol style="font-size:0.5em">
@@ -762,14 +728,6 @@
     <li>A. Raza, N. Akhtar, V. Isahagian, I. Matta, L. Huang. “Configuration and Placement of Serverless Applications Using Statistical Learning.” <em>IEEE TNSM</em>, 2023. <a href="https://research.ibm.com/publications/configuration-and-placement-of-serverless-applications-using-statistical-learning">IBM Research</a></li>
     <li>X. Yue, S. Yang, L. Zhu, S. Trajanovski, F. Li, X. Fu. “Exploiting Wide-Area Resource Elasticity with Fine-Grained Orchestration for Serverless Analytics.” <em>IEEE/ACM ToN</em> 33(1), 2025. <a href="https://ieeexplore.ieee.org/document/10742121/">IEEE Xplore</a></li>
   </ol>
-</section>
-
-<section class="closing dark" data-background-gradient="radial-gradient(circle at 50% 40%, #c3262d 0%, #8e1a1f 45%, #4a0d10 100%)">
-  <img class="watermark" src="assets/buet-logo.png" alt="" style="right:-160px;opacity:.06">
-  <div class="logo-disc"><img src="assets/buet-logo.png" alt="BUET logo"></div>
-  <h1>Thank you</h1>
-  <p style="font-size:0.9em;color:#f3d27a;font-weight:600;margin:0 0 1em">Questions and feedback are welcome</p>
-  <p class="small">CSE 6801 · Distributed Computing Systems · Course teacher: Prof. Muhammad Abdullah Adnan, PhD<br>Department of Computer Science and Engineering, BUET</p>
 </section>
 
 </div>
@@ -795,6 +753,24 @@
   };
   Reveal.on("ready", syncChrome);
   Reveal.on("slidechanged", syncChrome);
+
+  // PDF export (?print-pdf): fixed chrome doesn't repeat cleanly, so copy it onto each page
+  Reveal.on("pdf-ready", () => {
+    document.body.classList.remove("on-dark", "on-title");
+    const chrome = [".top-stripe", ".corner-art", ".deck-footer"].map(q => document.querySelector(q));
+    document.querySelectorAll(".pdf-page").forEach(page => {
+      const slide = page.querySelector("section");
+      const dark = slide && slide.classList.contains("dark");
+      const title = slide && slide.classList.contains("title-slide");
+      chrome.forEach(el => {
+        if ((dark && el.classList.contains("corner-art")) || (title && el.classList.contains("deck-footer"))) return;
+        const c = el.cloneNode(true);
+        c.classList.add("in-page");
+        if (dark) c.classList.add("on-dark-page");
+        page.appendChild(c);
+      });
+    });
+  });
 
   // Sensitivity chart: data from tetris_hyper_sensitivity_summary.csv (2ec_high_off, 30 seeds)
   (function () {
